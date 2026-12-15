@@ -2,6 +2,12 @@
 
 The app shows this history on its "What's new" page (source: `version.js`).
 
+## 1.2.0 (2026-12-15): Whale watch
+
+- New Whale watch card below the tides: a line for the current month, and a 12-month season calendar (`WHALE_SEASON`, `WHALE_MONTH` in data.js) for gray, blue, humpback and fin whales and dolphins.
+- Boat-day outlook per harbor (`WHALE_PORTS`: Dana Point, Oceanside, San Diego): Open-Meteo waves, swell period, wind, rain and fog between 8am and 3pm for 4 days, scored Smooth / Bumpy / Rough, best day starred. Harbor choice is saved; data is cached for offline use.
+- Links to whale-watching boats per harbor and the Cabrillo National Monument overlook.
+
 ## 1.1.0 (2026-11-26): Three days of tides
 
 - Tide card shows today, tomorrow and the day after, each with its own chart and highs/lows list, on one shared height scale.

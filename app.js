@@ -8,7 +8,7 @@ const HOUR = 3600e3;
 
 // ---------- settings, saved on this phone ----------
 const KEY = "tidewolf1";
-const DEF = { skin: "night", mode: "auto", unit: "f", sound: "on", haptic: "on", beach: "cove", favs: ["cove", "shores"], swims: [], loc: null, seenVer: "" };
+const DEF = { skin: "night", mode: "auto", unit: "f", sound: "on", haptic: "on", beach: "cove", favs: ["cove", "shores"], swims: [], loc: null, seenVer: "", port: "dana" };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -114,7 +114,7 @@ const TIPS = [
 ];
 
 // ---------- data loading ----------
-const D = { tides: null, tidesAt: 0, marine: null, marineAt: 0, wx: null, wxAt: 0, offline: false };
+const D = { tides: null, tidesAt: 0, marine: null, marineAt: 0, wx: null, wxAt: 0, whale: null, whaleAt: 0, offline: false };
 const lats = BEACHES.map((b) => b.lat).join(","), lons = BEACHES.map((b) => b.lon).join(",");
 
 async function getJSON(url, ms = 15000) {
@@ -162,6 +162,20 @@ async function loadWx() {
     "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles";
   try { const j = await getJSON(url); D.wx = Array.isArray(j) ? j : [j]; D.wxAt = Date.now(); cacheSet("wx", { at: D.wxAt, data: D.wx }); }
   catch { const c = cacheGet("wx"); if (c) { D.wx = c.data; D.wxAt = c.at; D.offline = true; } }
+}
+
+// Boat-day outlook for the whale-watching harbors: 4 days of waves and wind just offshore
+async function loadWhale() {
+  const la = WHALE_PORTS.map((p) => p.lat).join(","), lo = WHALE_PORTS.map((p) => p.lon).join(",");
+  const tz = "&timezone=America%2FLos_Angeles&forecast_days=4";
+  try {
+    const [m, w] = await Promise.all([
+      getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height,swell_wave_period&length_unit=imperial${tz}`),
+      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,weather_code,visibility&wind_speed_unit=mph${tz}`)
+    ]);
+    D.whale = { m: Array.isArray(m) ? m : [m], w: Array.isArray(w) ? w : [w] }; D.whaleAt = Date.now();
+    cacheSet("whale", { at: D.whaleAt, data: D.whale });
+  } catch { const c = cacheGet("whale"); if (c) { D.whale = c.data; D.whaleAt = c.at; } }
 }
 
 // Open-Meteo gives local times without an offset; turn them into real timestamps
@@ -337,8 +351,76 @@ function render() {
   renderChart(b);
   $("beachTip").textContent = b.tip;
   $("mapLink").href = `https://maps.apple.com/?daddr=${b.lat},${b.lon}&q=${encodeURIComponent(b.name)}`;
+  renderWhale();
   renderBeaches();
   renderAge();
+}
+
+// ---------- whale watch ----------
+// Boat trips run in the daytime, so look at 8am to 3pm local. Open-Meteo hourly times are local strings like 2026-12-15T08:00.
+function boatDays(i) {
+  const m = D.whale && D.whale.m[i], w = D.whale && D.whale.w[i];
+  if (!m || !m.hourly || !w || !w.hourly) return [];
+  const days = {};
+  const add = (src, key, name) => src.hourly.time.forEach((tm, k) => {
+    const h = +tm.slice(11, 13), v = src.hourly[key][k];
+    if (h < 8 || h > 15 || v == null) return;
+    const d = days[tm.slice(0, 10)] ||= { wave: [], period: [], wind: [], code: [], vis: [] };
+    d[name].push(v);
+  });
+  add(m, "wave_height", "wave"); add(m, "swell_wave_period", "period");
+  add(w, "wind_speed_10m", "wind"); add(w, "weather_code", "code"); add(w, "visibility", "vis");
+  const today = fmtYmd.format(Date.now());
+  return Object.keys(days).sort().filter((d) => d >= today).slice(0, 4).map((ymd) => {
+    const d = days[ymd], max = (a) => a.length ? Math.max(...a) : null, min = (a) => a.length ? Math.min(...a) : null;
+    const wave = max(d.wave), wind = max(d.wind), calm = min(d.wind), code = max(d.code), vis = min(d.vis);
+    const period = d.period.length ? d.period.reduce((a, b) => a + b, 0) / d.period.length : null;
+    let s = 100;
+    if (wave != null) s -= Math.max(0, wave - 2) * 14;
+    if (period != null && period < 9) s -= (9 - period) * 3; // short, steep swell rocks the boat more
+    if (wind != null) s -= Math.max(0, wind - 8) * 3;
+    if (code != null && code >= 61) s -= code >= 95 ? 60 : 15;
+    if (vis != null && vis < 3000) s -= 15; // fog: hard to spot blows
+    s = Math.max(0, Math.min(100, Math.round(s)));
+    const v = s >= 72 ? "go" : s >= 45 ? "maybe" : "nope";
+    const noon = localMidnight(Date.parse(ymd + "T20:00:00Z")) + 12 * HOUR;
+    return { ymd, noon, s, v, wave, wind, calm, code, fog: vis != null && vis < 3000 };
+  });
+}
+
+function renderWhale() {
+  const mon = +fmtYmd.format(Date.now()).slice(5, 7) - 1;
+  const port = WHALE_PORTS.find((p) => p.id === S.port) || WHALE_PORTS[0], i = WHALE_PORTS.indexOf(port);
+  $("whaleMonth").textContent = WHALE_MONTH[mon];
+  const peakNow = WHALE_SEASON.filter((x) => x.m[mon] >= 2 && x.id !== "dolph").map((x) => x.name.toLowerCase() + "s");
+  $("whaleNow").textContent = peakNow.length ? `Look for ${peakNow.join(" and ")} right now.` : "A quiet month for big whales; dolphins are always around.";
+
+  const M = "JFMAMJJASOND";
+  $("whaleSeason").innerHTML =
+    `<div class="ws-row ws-head"><span></span>${[...M].map((c, k) => `<span class="${k === mon ? "now" : ""}">${c}</span>`).join("")}</div>` +
+    WHALE_SEASON.map((x) => `<div class="ws-row"><span class="ws-name">${x.icon} ${esc(x.name)}</span>${x.m.map((v, k) =>
+      `<span class="ws-cell l${v}${k === mon ? " now" : ""}" title="${esc(x.name)}: ${["none", "possible", "good", "peak"][v]}"></span>`).join("")}</div>`).join("") +
+    `<div class="ws-key muted small"><span class="ws-cell l1"></span> possible <span class="ws-cell l2"></span> good <span class="ws-cell l3"></span> peak</div>`;
+
+  $("portSeg").innerHTML = WHALE_PORTS.map((p) => `<button data-v="${p.id}" class="${p.id === port.id ? "on" : ""}">${esc(p.name)}</button>`).join("");
+
+  const days = boatDays(i), el = $("boatDays");
+  if (!days.length) { el.innerHTML = '<p class="muted small">The boat-day outlook shows up once the phone has a signal.</p>'; }
+  else {
+    const best = days.reduce((a, b) => (b.s > a.s ? b : a));
+    const label = (d, k) => k === 0 ? "Today" : k === 1 ? "Tomorrow" : fmtDay.format(d.noon);
+    el.innerHTML = `<div class="boat-days">${days.map((d, k) => `<div class="boat ${d.v}${d === best ? " best" : ""}">
+        <div class="b-day">${label(d, k)}${d === best ? " ⭐" : ""}</div>
+        <div class="b-word">${{ go: "Smooth", maybe: "Bumpy", nope: "Rough" }[d.v]}</div>
+        <div class="b-num">${d.s}</div>
+        <small>${d.wave != null ? d.wave.toFixed(1) + " ft" : "—"} · ${d.wind != null ? Math.round(d.wind) + " mph" : "—"}${d.fog ? " · fog" : ""}</small>
+      </div>`).join("")}</div>
+      <p class="small muted b-tip">${best.v === "go" ? `⭐ Best boat day: ${label(best, days.indexOf(best))}. Book a morning trip, the ocean is usually calmest before the afternoon wind.`
+        : best.v === "maybe" ? `⭐ ${label(best, days.indexOf(best))} is the pick, but expect some rocking. Take a morning boat and sit low in the middle if you get seasick.`
+        : "Rough all week out here. Watch from the cliffs at Cabrillo or Dana Point headlands instead."}</p>`;
+  }
+  $("boatLinks").innerHTML = port.boats.map(([n, u]) => `<a class="pill" href="${esc(u)}" target="_blank" rel="noopener">🚤 ${esc(n)}</a>`).join("") +
+    `<a class="pill" href="https://maps.apple.com/?q=${encodeURIComponent(port.maps)}" target="_blank" rel="noopener">🗺️ ${esc(port.name)} harbor</a>`;
 }
 
 // Midnight in San Diego for the day that holds `ms` (handles the daylight-saving switch)
@@ -485,6 +567,7 @@ $("beaches").addEventListener("click", (e) => {
 $("beaches").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("beach")) { e.preventDefault(); e.target.click(); } });
 
 $("wolfBtn").addEventListener("click", () => { buzz(); tone(660, 0, 0.08); tone(990, 0.08, 0.1); toast("🐺 " + TIPS[Math.floor(Math.random() * TIPS.length)], 4500); });
+$("portSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; S.port = b.dataset.v; save(); blip(); renderWhale(); });
 $("setBtn").addEventListener("click", () => openSheet("setSheet"));
 $("newsBtn").addEventListener("click", () => openSheet("newsSheet"));
 $("verBtn").addEventListener("click", () => openSheet("newsSheet"));
@@ -545,7 +628,7 @@ function tick() { $("clock").textContent = fmtClock.format(Date.now()) + " · Sa
 let lastLoad = 0;
 async function refresh() {
   lastLoad = Date.now(); D.offline = false;
-  await Promise.all([loadTides(), loadMarine(), loadWx()]);
+  await Promise.all([loadTides(), loadMarine(), loadWx(), loadWhale()]);
   render();
 }
 
@@ -558,6 +641,7 @@ setInterval(tick, 20000);
   if (tc) { D.tides = tc.stations; D.tidesAt = Date.parse(tc.updated); }
   if (mc) { D.marine = mc.data; D.marineAt = mc.at; }
   if (wc) { D.wx = wc.data; D.wxAt = wc.at; }
+  const whc = cacheGet("whale"); if (whc) { D.whale = whc.data; D.whaleAt = whc.at; }
   if (tc || mc || wc) render(); else renderBeaches();
 })();
 refresh();

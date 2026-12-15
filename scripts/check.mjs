@@ -38,6 +38,19 @@ BEACHES.forEach((b, i) => {
   if (![1, 2, 3].includes(b.snorkel)) fail(`${at}: snorkel should be 1, 2 or 3`);
 });
 
+// Whale data is complete
+const { WHALE_PORTS, WHALE_SEASON, WHALE_MONTH } = load("data.js", "WHALE_PORTS, WHALE_SEASON, WHALE_MONTH");
+if (WHALE_MONTH.length !== 12 || WHALE_MONTH.some((m) => !m)) fail("WHALE_MONTH needs 12 lines");
+WHALE_SEASON.forEach((x, i) => {
+  if (!x.id || !x.name || !x.icon) fail(`WHALE_SEASON[${i}]: needs id, name and icon`);
+  if (!Array.isArray(x.m) || x.m.length !== 12 || x.m.some((v) => ![0, 1, 2, 3].includes(v))) fail(`WHALE_SEASON[${i}] ${x.id}: m needs 12 values from 0 to 3`);
+});
+WHALE_PORTS.forEach((p, i) => {
+  if (!p.id || !p.name || !p.maps || !p.boats || !p.boats.length) fail(`WHALE_PORTS[${i}]: needs id, name, maps and boats`);
+  if (!(p.lat > 32 && p.lat < 34 && p.lon > -118.5 && p.lon < -116.5)) fail(`WHALE_PORTS[${i}]: lat/lon is not near San Diego`);
+  for (const [n, u] of p.boats || []) if (!n || !String(u).startsWith("https://")) fail(`WHALE_PORTS[${i}]: boat links need a name and https`);
+});
+
 // JSON files parse and look right
 for (const f of ["manifest.webmanifest"]) { try { JSON.parse(read(f)); } catch (e) { fail(`${f}: ${e.message}`); } }
 const man = JSON.parse(read("manifest.webmanifest"));

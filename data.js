@@ -26,3 +26,39 @@ const BEACHES = [
   { id: "oceanside", name: "Oceanside Pier", area: "Oceanside", lat: 33.1934, lon: -117.3861, station: "9410230", snorkel: 1,
     tip: "Surf spot. Watch from the pier, swim between the flags." }
 ];
+
+// ---------- Whale watch ----------
+// Harbors with whale-watching boats. The boat-day outlook asks Open-Meteo for a spot just outside each harbor.
+const WHALE_PORTS = [
+  { id: "dana", name: "Dana Point", lat: 33.44, lon: -117.72, maps: "Dana Point Harbor",
+    boats: [["Dana Wharf", "https://danawharf.com/"], ["Captain Dave's Dolphin Safari", "https://www.dolphinsafari.com/"]] },
+  { id: "oside", name: "Oceanside", lat: 33.19, lon: -117.41, maps: "Oceanside Harbor",
+    boats: [["Oceanside whale watching (Visit Oceanside)", "https://visitoceanside.org/whale-watching/"]] },
+  { id: "sd", name: "San Diego", lat: 32.70, lon: -117.27, maps: "Shelter Island San Diego",
+    boats: [["Flagship Cruises", "https://www.flagshipsd.com/cruises/whale-watching"], ["Cabrillo NM whale overlook (free, from land)", "https://www.nps.gov/cabr/"]] }
+];
+
+// How likely each animal is off San Diego and Orange County, January to December: 0 none, 1 possible, 2 good, 3 peak.
+const WHALE_SEASON = [
+  { id: "gray", name: "Gray whale", icon: "🐋", m: [3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 1, 2] },
+  { id: "blue", name: "Blue whale", icon: "💙", m: [0, 0, 0, 0, 1, 2, 3, 3, 2, 1, 0, 0] },
+  { id: "hump", name: "Humpback", icon: "🐳", m: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1] },
+  { id: "fin", name: "Fin whale", icon: "🌊", m: [1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1] },
+  { id: "dolph", name: "Dolphins", icon: "🐬", m: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] }
+];
+
+// One line per month (January first) for the whale card.
+const WHALE_MONTH = [
+  "Peak gray whale month. Southbound whales pass close to shore on their way to Baja.",
+  "Gray whales both ways: late southbounders and the first northbound ones.",
+  "Northbound gray whales, now with newborn calves. Calm mornings are best.",
+  "Mothers and calves hug the coast heading north. Humpbacks start showing up.",
+  "Last gray whales, more humpbacks and the first blue whales offshore.",
+  "Blue whale season starts. Big pods of common dolphins all year.",
+  "Peak blue whale time: the biggest animal ever, often a few miles out.",
+  "Still peak for blue whales, plus humpbacks and fin whales.",
+  "Blue whales thin out. Humpbacks and fin whales stay.",
+  "Quiet shoulder month: dolphins, a few humpbacks and fin whales.",
+  "The first southbound gray whales arrive late in the month.",
+  "Gray whale season is on. The southbound run builds toward its January peak."
+];

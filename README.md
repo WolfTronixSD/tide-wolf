@@ -10,6 +10,7 @@ San Diego tides, water temperature and surf, with a big **"Go snorkel now?"** ve
 - ⏰ **Best window** for the rest of today (or tomorrow after sunset).
 - 🌊 **Tide curve** for today with highs, lows and a "now" marker; next highs and lows.
 - 🌡️ **Water** from the NOAA pier sensor, or an Open-Meteo sea-surface estimate; waves, wind, air, sunrise and sunset.
+- 🐋 **Whale watch:** what's passing this month, a season calendar, and a 4-day boat-day outlook (Smooth / Bumpy / Rough) for Dana Point, Oceanside and San Diego.
 - 🌧️ **Rain rule:** 0.1 in or more in the last 72 hours means NOPE (San Diego County runoff advisory).
 - ⭐ Favorites, 📍 nearest beach, 🏅 swim log, 🐺 Wolfie tips, three themes, °F/°C, offline mode, JSON backup.
 
@@ -35,7 +36,7 @@ Starts at 100 and loses points for waves over 1.5 ft, wind over 8 mph, long-peri
 - `index.html` – page layout
 - `style.css` – look and themes
 - `app.js` – data loading, verdict, chart, settings
-- `data.js` – beaches and tide stations (add a beach here)
+- `data.js` – beaches, tide stations, whale harbors and whale seasons
 - `version.js` – version number and What's new
 - `sw.js` – offline support
 - `manifest.webmanifest`, `icons/` – home-screen app

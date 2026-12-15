@@ -12,11 +12,11 @@
 <title>Tide Wolf</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=1.1.0">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=1.2.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.1.0">
+<link rel="stylesheet" href="style.css?v=1.2.0">
 </head>
 <body>
 <header class="top">
@@ -52,6 +52,17 @@
     <div class="chart" id="chart"></div>
   </section>
 
+  <section class="card whale" id="whaleCard">
+    <div class="card-head"><h2>🐋 Whale watch</h2><span class="muted small">San Diego &amp; Orange County</span></div>
+    <p class="w-month" id="whaleMonth"></p>
+    <p class="small w-now" id="whaleNow"></p>
+    <div class="ws" id="whaleSeason" role="img" aria-label="Whale season calendar"></div>
+    <h3 class="w-sub">🚤 Boat-day outlook <span class="muted small">8am–3pm, just offshore</span></h3>
+    <div class="seg port-seg" id="portSeg"></div>
+    <div id="boatDays"></div>
+    <div class="links" id="boatLinks"></div>
+  </section>
+
   <section class="card">
     <div class="card-head"><h2>📝 Before you go</h2></div>
     <p class="tip" id="beachTip"></p>
@@ -71,7 +82,7 @@
 
   <footer class="foot">
     <div id="age">Loading tides…</div>
-    <div>Tides &amp; water temp: NOAA · Waves &amp; weather: Open-Meteo · <button class="linkish" id="verBtn">v<span id="ver"></span></button></div>
+    <div>Tides &amp; water temp: NOAA · Waves, weather &amp; boat days: Open-Meteo · <button class="linkish" id="verBtn">v<span id="ver"></span></button></div>
     <div class="muted">Just a helper, not a lifeguard. Swim near one when you can.</div>
   </footer>
 </main>
@@ -108,8 +119,8 @@
 <div class="toast" id="toast" hidden></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
-<script src="version.js?v=1.1.0"></script>
-<script src="data.js?v=1.1.0"></script>
-<script src="app.js?v=1.1.0"></script>
+<script src="version.js?v=1.2.0"></script>
+<script src="data.js?v=1.2.0"></script>
+<script src="app.js?v=1.2.0"></script>
 </body>
 </html>

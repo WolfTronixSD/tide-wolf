@@ -137,3 +137,33 @@ h2 { margin: 0; font-size: 1.15rem; font-weight: 600; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Whale watch */
+.w-month { margin: 0 0 4px; font-weight: 600; }
+.w-now { margin: 0 0 12px; color: var(--accent); }
+.ws { display: grid; gap: 4px; margin-bottom: 14px; }
+.ws-row { display: grid; grid-template-columns: 7.4em repeat(12, minmax(0, 1fr)); gap: 3px; align-items: center; }
+.ws-head span { text-align: center; font-size: .72rem; color: var(--muted); }
+.ws-head span.now { color: var(--accent); font-weight: 700; }
+.ws-name { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-cell { height: 16px; border-radius: 4px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ws-cell.l1 { background: color-mix(in srgb, var(--sea) 30%, transparent); }
+.ws-cell.l2 { background: color-mix(in srgb, var(--sea) 60%, transparent); }
+.ws-cell.l3 { background: var(--sea); }
+.ws-cell.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ws-key { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.ws-key .ws-cell { display: inline-block; width: 14px; height: 10px; }
+.w-sub { font-family: var(--font); font-size: 1rem; margin: 6px 0 8px; }
+.port-seg { margin-bottom: 10px; }
+.port-seg button { flex: 1; }
+.boat-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.boat { border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px; text-align: center; min-width: 0; }
+.boat.go { border-color: var(--go); } .boat.maybe { border-color: var(--maybe); } .boat.nope { border-color: var(--nope); }
+.boat.best { box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 40%, transparent); }
+.b-day { font-size: .78rem; color: var(--muted); }
+.b-word { font-family: var(--font); font-weight: 600; }
+.boat.go .b-word { color: var(--go); } .boat.maybe .b-word { color: var(--maybe); } .boat.nope .b-word { color: var(--nope); }
+.b-num { font-size: .8rem; font-variant-numeric: tabular-nums; }
+.boat small { display: block; font-size: .7rem; color: var(--muted); }
+.b-tip { margin: 10px 0; }
+.w-sub .muted { font-family: var(--body); font-weight: 400; }

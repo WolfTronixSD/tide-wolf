@@ -1,7 +1,18 @@
 // Bump APP_VERSION, the ?v= numbers in index.html and CACHE in sw.js, and add an entry at the top of CHANGELOG for every release.
 // `node scripts/check.mjs` fails if they don't match.
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 const CHANGELOG = [
+  {
+    version: "1.2.0",
+    date: "2026-12-15",
+    title: "Whale watch",
+    changes: [
+      "🐋 New Whale watch card: what's passing San Diego and Orange County this month",
+      "📅 Season calendar for gray, blue, humpback and fin whales and dolphins, this month highlighted",
+      "🚤 Boat-day outlook for Dana Point, Oceanside and San Diego: Smooth, Bumpy or Rough for the next 4 days, with the best day starred",
+      "🔗 Links to whale-watching boats and the free Cabrillo whale overlook"
+    ]
+  },
   {
     version: "1.1.0",
     date: "2026-11-26",
